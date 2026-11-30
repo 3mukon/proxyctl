@@ -10,33 +10,49 @@ scope: ["Sources/**", "scripts/install.sh"]
 tags: []
 ---
 
-The system TUN captures public traffic for sing-box. Direct forwarding, proxy groups, individual nodes, and an optional external proxy are outbound choices within that policy. The independent PF guard blocks ordinary public traffic that bypasses the tunnel.
+The system TUN captures public traffic for sing-box. The routing policy selects direct forwarding, a proxy group, an individual node, or an external proxy. Independent PF protection blocks ordinary public egress around the tunnel.
 
-## Nodes and routing
+## Console controls
 
-Use `/nodes import` in the console or `proxyctl nodes import FILE` in the shell to import sing-box client JSON with an `outbounds` array. Select nodes by number or repeat `--node` in priority order. Use `--group NAME` to import the order from a source selector or URL-test group containing native nodes. Private configuration remains in `~/Library/Application Support/Proxyctl` with mode 700 on the directory and 600 on configuration files.
+Type `/` to open the command list. The top-level list matches the beginning of a command name. After a command and a space, suggestions match its subcommands or the current argument. Use Up and Down to select a suggestion. Enter or Tab inserts it with a space and shows the next choices. With no highlighted row, Enter runs a complete command. If an argument is required, Enter restores the previous highlight in that list.
 
-Open `/groups edit` to select an existing group or create a named group. Select a member to move it up, move it down, or remove it. Select another imported node to add it, then choose **Save changes**. `proxyctl groups set NAME NODE...` and `proxyctl groups default NODE...` take members in priority order. To remove a named group, first change any rule or preset using it, including disabled presets. `/groups` shows configured priorities and the selected members of running selectors.
+Esc backs out one step at a time. It clears a selection, hides suggestions, or backs up through the draft and the current page. In guided forms it also clears active input before returning to the previous step. Tab reopens suggestions. With an empty input, use Left and Right to page through results. With suggestions closed, Up and Down browse recent commands.
 
-Open `/nodes add` and paste one share link per line into its masked field. Press Enter to add the links. Enter on a blank field imports the copied links from the clipboard. The same import path accepts piped text with `proxyctl nodes add --stdin`. A new profile starts with the Claude, GPT, and Gemini presets enabled. Additional links append to the existing candidate order and preserve the routing policy. The bundled sing-box checks the generated profile before it is saved. Use native sing-box JSON for options or transports the link importer cannot represent.
+Use `/help` for commands and shortcuts, `/lang zh` or `/lang en` to save the interface language, and `/quit` to exit.
 
-Common imported schemes include Shadowsocks, VMess, VLESS, Trojan, Hysteria, Hysteria2, TUIC, AnyTLS, SOCKS, HTTP CONNECT, SSH, Snell, and Naive. Transport and authentication options still depend on the pinned engine. The importer reads clipboard text locally and keeps credentials in the private profile. [SIP002 share links](https://shadowsocks.org/doc/sip002.html) · [Xray share links](https://github.com/XTLS/Xray-core/discussions/716) · [Hysteria2 URI scheme](https://v2.hysteria.network/docs/developers/URI-Scheme/)
+## Routing configuration
 
-New profiles assign the built-in domain presets to the default proxy group. Open `/presets route`, select a collection, then choose its group or outbound. Claude, GPT, and Gemini can use any group or imported node and run before user-created collections. Custom collections can also choose direct forwarding or the configured external proxy. Complete `/presets edit` to select an existing collection or **New preset**. Run the completed command to open the editor. An existing preset's editor can change members and the outbound or delete a custom collection. Enable or disable collections from the `/presets` completion menu. [Claude Code network configuration](https://code.claude.com/docs/en/network-config) · [OpenAI network recommendations](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)
+### Import nodes
 
-Gemini covers dedicated production hosts for the web and macOS apps, Google AI Studio, the Gemini Developer API, the default Gemini CLI and Code Assist services, and Antigravity's apps, orchestration APIs, and updaters. Shared Google Account, Workspace, media, and Vertex AI hosts follow the rest of your routing policy. A saved Gemini preset retains its members and outbound when the built-in list changes. [Gemini app hosts](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings) · [Gemini API](https://aistudio.google.com/api-reference) · [Gemini Code Assist endpoints](https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini#configure_the_firewall_for_api_traffic_between_your_ide_and_google) · [Antigravity endpoints](https://docs.cloud.google.com/docs/security/compliance/deploy-antigravity-us-public-sector) · [Antigravity enterprise endpoints](https://antigravity.google/docs/enterprise#network-allowlists-and-mtls-endpoints)
+Open `/nodes add` and paste one share link per line into the masked field. Press Enter to confirm. Enter on a blank field reads the clipboard. The shell equivalent accepts piped links with `proxyctl nodes add --stdin`. Additional links append to the existing candidate order and preserve the routing policy.
 
-Supplied preset labels follow the interface language. You can search or select a preset by its Chinese label, English label, or stable command identifier. Custom presets display the name you give them.
+Use `/nodes import` or `proxyctl nodes import FILE` for sing-box client JSON with an `outbounds` array. Select nodes by number or repeat `--node NODE` in priority order. Use `--group NAME` to import the order of a source selector or URL-test group that contains native nodes. Use `/nodes` to view the resulting inventory, protocols, entry address types, and priority.
 
-The catch-all appears as "Everything else" in `/rules`. It applies when no preceding rule matches and starts at DIRECT. Use `/rules default` to choose direct forwarding, a group, a specific node, or an external proxy. The console prompts for the address on the first selection of an external proxy. The rule view identifies pending changes when the running system uses a different catch-all. [sing-box route configuration](https://sing-box.sagernet.org/configuration/route/)
+Supported share-link schemes include Shadowsocks, VMess, VLESS, Trojan, Hysteria, Hysteria2, TUIC, AnyTLS, SOCKS, HTTP CONNECT, SSH, Snell, and Naive. Transport and authentication options depend on the pinned engine. Use native sing-box JSON for options the link importer cannot represent. [SIP002 share links](https://shadowsocks.org/doc/sip002.html) · [Xray share links](https://github.com/XTLS/Xray-core/discussions/716) · [Hysteria2 URI scheme](https://v2.hysteria.network/docs/developers/URI-Scheme/)
 
-Within the system tunnel, DIRECT uses an independent TLS resolver. The same resolver bootstraps node hostnames. Proxied domains use synthetic A and AAAA addresses. Their other DNS queries go through the selected outbound, including the specified node for a rule with a node binding. DIRECT connections can continue during a proxy node failure as long as the engine and direct path are healthy.
+The bundled engine validates a generated profile before it is saved. Proxyctl reads the clipboard locally. Private configuration under `~/Library/Application Support/Proxyctl` uses mode 700 for the directory and mode 600 for configuration files.
 
-An application or local proxy can hand an existing proxy connection to the managed sing-box. If the connection to the first proxy's remote server matches DIRECT, sing-box forwards that outer connection and the destination still sees the first proxy's exit. The managed route policy can match only the metadata visible on its own inbound connection. The system trial keeps one owner for macOS tunnel routing.
+### Proxy groups
 
-## Custom rules and upstream
+Open `/groups edit` to select an existing group or create a named group. In the editor, add an imported node or select a member to move it up, move it down, or remove it. Choose **Save changes** to keep the new order. In the shell, use `proxyctl groups set NAME NODE...` for a named group or `proxyctl groups default NODE...` for the default group. Change all rules and presets that refer to a named group before removing it, including disabled presets.
 
-Use `/rules` to view custom rules and the catch-all. Type a domain or IP/CIDR after `/rules add`, or press Enter to open guided entry. Both paths offer an outbound in the command menu. Completing `remove` in `/rules remove` lists the existing local rules with their outbounds. If system rules are active, press Enter to read them and complete any authentication. Select a rule and press Enter once the finished command is in the input to remove it.
+Each group uses its first healthy member in priority order. During failover or failback, healthy established connections keep their paths. If all members fail, new connections bound to that group fail. A rule bound to an individual node keeps that outbound when the node becomes unavailable. Use `/groups` to see group priorities and the selected members of running groups. Group health checks and node probes use Google's `generate_204` endpoint by default.
+
+### Presets
+
+New profiles enable Claude, GPT, and Gemini and assign them to the default proxy group. Use `/presets route` to assign a built-in preset to any configured group or individual node. Custom collections can also use direct forwarding or the configured external proxy. Complete `edit` in `/presets edit` to select an existing collection or **New preset**. Run the completed command to edit members and the outbound, or delete a custom collection. The `/presets` completion menu also offers enable and disable actions. [Claude Code network configuration](https://code.claude.com/docs/en/network-config) · [OpenAI network recommendations](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)
+
+Supplied preset names follow the interface language. Select one by its Chinese label, English label, or stable command identifier. Custom presets display the name you give them.
+
+Gemini covers dedicated production hosts for the web and macOS apps, Google AI Studio, the Gemini Developer API, the default Gemini CLI and Code Assist services, and the Antigravity apps, orchestration APIs, and updaters. Shared Google Account, Workspace, media, and Vertex AI hosts follow the rest of the routing policy. A saved Gemini preset keeps its members and outbound when the built-in list changes. [Gemini app hosts](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings) · [Gemini API](https://aistudio.google.com/api-reference) · [Gemini Code Assist endpoints](https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini#configure_the_firewall_for_api_traffic_between_your_ide_and_google) · [Antigravity endpoints](https://docs.cloud.google.com/docs/security/compliance/deploy-antigravity-us-public-sector) · [Antigravity enterprise endpoints](https://antigravity.google/docs/enterprise#network-allowlists-and-mtls-endpoints)
+
+### Custom rules and catch-all
+
+Use `/rules` to see custom rules and **Everything else**, the catch-all used when no earlier rule matches. It starts at DIRECT. Use `/rules default` to choose direct forwarding, a group, a node, or an external proxy for unmatched traffic.
+
+Enabled presets run first in the displayed order, with the built-ins ahead of custom collections. To route a domain in a preset through a different group, move it into a separate preset. Custom rules check domain suffixes before IP ranges. Within each kind, the order is individual nodes in inventory order, named groups in creation order, the default group, the external proxy, and direct forwarding. [sing-box routing](https://sing-box.sagernet.org/configuration/route/) · [sing-box local rule sets](https://sing-box.sagernet.org/configuration/rule-set/)
+
+Use `/rules add` to open guided entry or type a domain or IP/CIDR into the command. Both paths offer the same outbound choices. Completing `remove` in `/rules remove` lists the rules and their outbounds. When system rules are active, press Enter to read them and authenticate if prompted. Select a rule and press Enter once the complete command appears in the input.
 
 ```text
 /rules add example.net proxy
@@ -48,67 +64,83 @@ Use `/rules` to view custom rules and the catch-all. Type a domain or IP/CIDR af
 /rules default "node:US IPv6"
 ```
 
-Enabled presets run first in the displayed order. To give a domain in an existing preset its own group, move the domain to a separate preset and assign that group. Single rules check domain suffixes before IP ranges. Within each kind, the order is specified nodes in inventory order, named groups in creation order, the default group, the external proxy, and direct forwarding. Local rule-set files update the running core for new connections. A profile update adds rule files for new groups and carries forward existing rules. [sing-box local rule sets](https://sing-box.sagernet.org/configuration/rule-set/)
+### DNS
 
-Open `/rules upstream` to view, change, or clear the external proxy address used by rules. Supply the address directly with `proxyctl rules upstream socks5://HOST:PORT` or an HTTP or HTTPS CONNECT URL. Use `proxyctl rules upstream off` to clear an address after removing its uses. Select an authenticated endpoint from a sing-box file with `proxyctl nodes import FILE --upstream NODE`. Choose the external proxy for a single rule, a custom preset, or unmatched traffic. Use `/rules default upstream` to select it for all unmatched traffic. A failed upstream stays within that outbound policy. The endpoint can change while the loopback engine is stopped. The protected system profile takes a separate root-owned snapshot at preparation. SOCKS5 can forward UDP if the endpoint supports it. HTTP CONNECT is a TCP path. [SOCKS outbound](https://sing-box.sagernet.org/configuration/outbound/socks/) · [HTTP outbound](https://sing-box.sagernet.org/configuration/outbound/http/)
+DIRECT uses an independent TLS resolver for destination lookups and for bootstrapping node hostnames. Proxied domains use synthetic A and AAAA addresses. Their other DNS queries use the selected outbound, including an individual node when the rule is bound to one. DIRECT connections can continue through a proxy node failure while the engine and direct path are healthy.
 
-With Proxyctl's system tunnel active, a local upstream must expose its listening port with its own system tunnel disabled. The local profile's startup check rejects a loopback listener owned by a VPN packet tunnel and probes any external proxy used by the route policy. If the port and a proxy node are tied to the same application, import the node directly and choose it as an outbound. Give an independent local proxy's remote server an explicit route through DIRECT or the selected group so its own traffic cannot loop back into the catch-all. Check the complete path during the timed system trial. The PF rules keep the same egress permissions.
+### External proxy
 
-When the protected system engine is active, the console shows system state for `/nodes` and `/groups`. It targets the system for single-rule edits and route checks. Protected commands that edit settings or run probes may request local administrator authentication. After authentication a command can wait briefly for the watchdog to finish before it runs. Use `proxyctl system rules` to target the system copy from a script. Single-rule additions and removals update the live rule sets.
+Use `/rules upstream` to view or change the endpoint. The console prompts for the address when you first select the external proxy. In the shell, use `proxyctl rules upstream socks5://HOST:PORT` or supply an HTTP or HTTPS CONNECT URL. Import an authenticated endpoint with `proxyctl nodes import FILE --upstream NODE`. A single rule, a custom preset, or the catch-all can use the endpoint. For all unmatched traffic, use `/rules default upstream`. Remove all references before clearing the endpoint with `proxyctl rules upstream off`. SOCKS5 can forward UDP when supported by the endpoint. HTTP CONNECT provides a TCP path. [SOCKS outbound](https://sing-box.sagernet.org/configuration/outbound/socks/) · [HTTP outbound](https://sing-box.sagernet.org/configuration/outbound/http/)
 
-On a protected deployment, saving group, preset, or catch-all edits applies the policy after administrator authentication. PF guards the engine restart, so established connections may reconnect. The watchdog restores the previous policy if the update fails or is interrupted. Use `/system apply` to retry a pending update. A group that uses a newly imported node requires the node in the system profile. Changes to the node inventory or external proxy address require a fresh system deployment.
+Stop any foreground Proxyctl preview before changing the endpoint. Apply an endpoint change to the system profile with [a new deployment](#apply-routing-changes). A failed upstream stays within the selected outbound policy.
 
-## Node checks and selection
+A local external proxy needs an independent listening port with its own system tunnel disabled. Proxyctl rejects listeners owned by another VPN packet tunnel and probes the endpoint before takeover. Give the local proxy's remote server an explicit route through DIRECT or a selected group to avoid sending its traffic back to the catch-all. If the endpoint requires the other VPN's tunnel, import its node into Proxyctl and choose it as an outbound. Establish the complete path during the system trial.
 
-`/check` or `proxyctl check` validates the running system path. Before the system tunnel starts, the same command can probe the first configured node in an isolated process. The console opens a list of imported nodes after you complete `node` in `/check node`. Select a node and press Enter once its name is in the input to run an isolated check. Run `proxyctl check node NODE` in the shell for the same check. Each group uses its first healthy member. During automatic failover or failback, established healthy connections keep their current paths. When all members fail, new connections assigned to the group fail. A rule or preset assigned to a specific node keeps that outbound during node failure.
+When Proxyctl receives an already proxied connection, it sees the outer connection to that proxy's server. Forwarding that connection through DIRECT keeps the original proxy's exit at the destination. Routing can match the metadata visible to sing-box on its own inbound.
 
-## Start the system proxy
+## System operation and recovery
 
-Configure the nodes, presets, routing rules, and any external upstream. Run `/system start` in the console or `proxyctl start` in the shell. When a local profile is available for startup, the command checks it over the current network before requesting that you pause another active VPN. The console offers Enter to continue after the other VPN has stopped. In the shell, rerun the start command. Proxyctl checks the new network before taking over.
+### Start the system proxy
 
-A first start or a changed local profile checks isolated node forwarding before requesting administrator authentication. One system operation saves the profile, starts the offline watchdog, verifies TUN routing and forwarding, and tests the independent PF rules. The startup commits when both checks pass. A failure during the trial rolls back the changes. The watchdog can recover an interrupted trial offline. Start from a verified, stopped profile reuses its protection when the local profile matches the saved revision.
+Configure the routing policy, then run `/system start` or `proxyctl start`. Proxyctl probes the local profile over the current network. If another VPN is active, pause it when prompted, then press Enter in the console or run the startup command again in the shell. Proxyctl checks the new network before taking over.
 
-When starting from a stopped deployment, the startup reads the current local profile. A verified profile with no recorded source revision can start with its existing settings. Use `/system apply` once it is running to apply saved group and routing changes. Replacing the full snapshot requires preparing a new deployment.
+A first start or a changed profile verifies isolated node forwarding before requesting administrator authentication. It then saves the system profile, starts the offline watchdog, checks the TUN, and tests PF. Startup commits after both system checks pass. A failed or interrupted trial is covered by the offline rollback timer. A verified stopped deployment can start again with its saved protection when the local profile matches the saved revision.
 
-## Manual system trial
+A verified deployment without a recorded source revision can start with its existing settings. Once it is running, `/system apply` can synchronize saved routing changes. A new deployment replaces the full snapshot.
 
-1. Run `proxyctl system plan` for offline engine validation and PF syntax checks.
-2. Run `proxyctl system prepare` with the current network available. It checks each pinned node and finds a reachable member for the default group and each named group used by the policy. Each probe has an eight-second connection limit and a twelve-second total limit, with one retry on failure. Complete administrator authentication in the same terminal after the checks pass to save the system trial profile and engine.
-3. After the operator pauses any competing system tunnel, run `proxyctl system trial`. A launchd watchdog starts a four-minute offline rollback timer before the TUN starts. The trial checks both routing families, DIRECT HTTPS when configured, and the selected node. Enabled presets also verify transparent HTTPS with A and AAAA synthetic addresses.
-4. Run `proxyctl firewall on` to test independent protection. It checks the tunnel, applies the PF anchor, and verifies that PF blocks a physical-interface bypass while TUN traffic still works. It also checks IPv6 bypass when the uplink offers IPv6. This starts a fresh four-minute trial.
-5. Run `proxyctl system keep` after trying the applications during the PF trial. This records the verified profile and keeps the tunnel and PF running.
+### Apply routing changes
 
-## Lifecycle
+While the protected engine is active, `/nodes` and `/groups` show the system profile. The console targets it for individual rule edits and route checks. Use `proxyctl system rules` to manage those rules from a script. Individual rules update the running rule sets for new connections. A profile update adds rule files for new groups and carries forward existing rules.
+
+Saving a group, preset, or catch-all applies the policy after administrator authentication. PF stays loaded during the restart, so established connections may reconnect. A failed update restores the previous policy. The watchdog also recovers interrupted updates. The rules, presets, and groups views show whether local settings have reached the system. Use `/system apply` to retry a pending update. Changes to the node inventory or external proxy address require a new deployment. A group that uses a newly imported node depends on that node being present in the system profile.
+
+### Lifecycle
 
 | Console command | Shell command | Effect |
 | --- | --- | --- |
-| `/system start` | `proxyctl start` | Verify and start the system proxy and independent PF |
-| `/system apply` | `proxyctl system apply` | Retry applying saved group and routing changes under PF protection |
-| `/system stop` | `proxyctl stop` | Stop the system tunnel and remove its PF rules and DNS entry for this boot |
-| `/system enable` | `proxyctl enable` | Register the verified system proxy as a system LaunchDaemon for future boots |
-| `/system disable` | `proxyctl disable` | Remove its boot registration |
-| `/system rollback` | `proxyctl system rollback` | Undo deployment, verification, and startup at boot |
+| `/system start` | `proxyctl start` | Verify and start the system tunnel and PF |
+| `/system apply` | `proxyctl system apply` | Retry applying saved routing changes |
+| `/system stop` | `proxyctl stop` | Stop the tunnel and remove its PF rules and DNS entry for this boot |
+| `/system enable` | `proxyctl enable` | Register a verified deployment to start at boot |
+| `/system disable` | `proxyctl disable` | Remove the boot registration |
+| `/system rollback` | `proxyctl system rollback` | Undo deployment, verification, and boot registration |
 
-Use `/status` or `proxyctl system status` for the deployment, active tunnel, PF, and boot registration state. A confirmed deployment passed the timed trial. A stopped deployment that passed the trial is ready to start again. Use `/groups` to inspect each current member and `/check` to check the active path. Boot registration and current runtime are separate settings. The launchd job can start without an account login after the physical route is available. [Apple launchd jobs](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
+Use `/status` or `proxyctl system status` to inspect deployment, tunnel capture, PF, and startup at boot. A confirmed deployment has passed the timed trial. A verified stopped deployment can start again. Boot registration and current runtime are separate settings. The system LaunchDaemon can start before a user signs in. [Apple launchd jobs](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
 
-## Independent PF protection
+### Independent PF protection
 
-The packet filter drops ordinary public egress on interfaces outside the product TUN. The engine can originate TCP and UDP using a dedicated effective group ID, allowing both DIRECT and PROXY through sing-box. Loopback, local-network services, and basic interface configuration have local exceptions. The guard remains loaded if the engine exits. With autostart enabled for a verified setup, the watchdog waits for the macOS ruleset to load, then attaches its PF guard before checking the uplink or launching the TUN service. It retries startup after transient failures and retains any active PF rules. Enforcement begins when PF loads. Use the offline recovery command to release protection if recovery cannot complete.
+PF drops ordinary public egress outside the product TUN. A dedicated effective group ID lets sing-box originate TCP and UDP for DIRECT and PROXY. Loopback, local-network services, and interface configuration have local exceptions. PF remains loaded if the engine exits.
 
-Firewall activation checks live rules and refuses to replace a custom base ruleset or existing PF connection state. It uses a separate anchor and its own PF enable reference. Rollback releases that reference, clears its rules, and restores the original top filter when the top filter still matches what Proxyctl installed.
+For a verified deployment with autostart enabled, the watchdog waits for the macOS PF ruleset, then attaches its guard before checking the uplink or starting the TUN service. Protection begins when the guard loads. The watchdog retries transient startup failures while retaining active PF protection.
 
-## Offline recovery
+Firewall activation checks the live ruleset and refuses to override custom top-level rules or existing PF connection states. It uses its own anchor and enable reference. Rollback releases that reference, clears its rules, and restores the previous top-level filter when it still matches what Proxyctl installed.
 
-`proxyctl system rollback` stops the managed tunnel, removes its DNS entry, releases its PF rules, and clears boot registration and verification. Either unconfirmed trial expires offline, even after the terminal closes. If the PF trial fails, it removes the product rules and leaves the TUN trial on a timer.
+### Offline recovery
 
-Use the root-owned copy if the user command is unavailable.
+`proxyctl system rollback` stops the managed tunnel, removes its DNS entry and PF rules, and clears verification and boot registration. An unconfirmed trial expires offline, including after the terminal closes. A failed PF trial removes its rules and leaves the TUN trial on a timer.
+
+If the user command is unavailable, run the root-owned copy.
 
 ```sh
 sudo '/Library/Application Support/Proxyctl System/proxyctl' system rollback
 ```
 
-The preceding network configuration resumes after rollback. Third-party VPN clients remain under the operator's control.
+After rollback, the remaining system network configuration takes over. Manage third-party VPN clients from their own apps.
 
-## Loopback diagnostics
+### Manual system trial
 
-`proxyctl preview` starts a foreground loopback listener for integration tests and accepts traffic from clients configured to use that listener. The default proxy port is 11082 and the default control port is 19082. Use `Ctrl-C` to stop it. The system capture and PF status reflect the actual system deployment during diagnostics.
+Use the individual trial commands when diagnosing a takeover.
+
+1. Run `proxyctl system plan` for offline engine validation and PF syntax checks.
+2. Run `proxyctl system prepare` on the current network. It probes each pinned node and finds a reachable member for the default group and each named group in use. Each probe has an eight-second connection limit and a twelve-second total limit, with one retry on failure. Authenticate to save the trial profile and engine.
+3. Pause any competing system tunnel and run `proxyctl system trial`. The watchdog starts a four-minute offline rollback timer before starting the TUN. The trial checks both routing families, DIRECT HTTPS when configured, and the selected node. Enabled presets also verify transparent HTTPS using synthetic A and AAAA addresses.
+4. Run `proxyctl firewall on` to check the tunnel and verify that PF blocks physical-interface bypass while TUN traffic works. The trial also checks IPv6 bypass when the uplink offers IPv6. This starts a fresh four-minute timer.
+5. Run `proxyctl system keep` after checking the applications during the PF trial. This records verification and keeps the tunnel and PF active.
+
+## Diagnostics
+
+Use `/check` or `proxyctl check` to verify the running system path or probe the first configured node before startup. Complete `node` in `/check node` to open the node picker. After selecting a node, press Enter to run the completed command. The shell equivalents are `proxyctl check node NODE` and `proxyctl test NODE`.
+
+Use `proxyctl doctor` to validate the local profile and check the engine version, `proxyctl logs` for recent engine logs, and `proxyctl firewall status` for PF status. `status --json`, `nodes --json`, and `groups --json` provide machine-readable output.
+
+`proxyctl preview` starts a foreground loopback proxy for diagnostics. Point the test client at the listener. The default proxy port is 11082 and the control port is 19082. Use Ctrl-C to stop the preview.

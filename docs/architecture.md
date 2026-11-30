@@ -32,7 +32,7 @@ Code lives in `Sources/`. `scripts/check.sh` builds the release and runs verific
 5. Document behavior where it is implemented and update the current-state guide with behavior changes.
 6. Run verification before completing a change. Preserve failing checks while correcting causes.
 7. Only the maintainer changes the hard base. Propose and review changes to protected files.
-8. The initial core is a macOS loopback proxy. A future protected system mode requires a validated data path, persistent protection independent of engine health, and an offline rollback before migration. Verify those conditions explicitly before enabling that mode.
+8. System mode routes public traffic to the bundled engine through a macOS TUN. Before taking over the system route, validate the system profile and establish an offline rollback. Keep a deployment only after verifying its data path and persistent PF protection independent of engine health.
 9. A selection failure preserves the current policy and keeps traffic within the explicitly selected group. Exercise both healthy and unavailable nodes in integration tests.
 
 ## Protected files

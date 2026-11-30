@@ -18,6 +18,8 @@ Technical decisions use `ADR-NNNN`, lessons use `L-NNNN`, and current state uses
 
 Add each document to `docs/INDEX.md`. Use technical prose and product identifiers in the product plane. Section names follow the templates.
 
+Update current commands, defaults, and operational steps in the section that owns them. The README gives the quick start, the operations guide covers current use, and module READMEs define responsibilities and interfaces. Link to the detailed source when a reader needs more context. Record version-specific changes in the matching release notes.
+
 ## Tags
 
 None yet.

@@ -22,7 +22,7 @@ Start here and open the documents whose summary matches your task.
 
 | ID | Status | Title | Summary |
 | --- | --- | --- | --- |
-| [ADR-0001](adr/ADR-0001-bundled-engine.md) | proposed | Bundle a separate engine with the CLI | Keep interaction, privileges, and traffic handling in separate processes. |
+| [ADR-0001](adr/ADR-0001-bundled-engine.md) | accepted | Bundle a separate engine with the CLI | Keep interaction, privileges, and traffic handling in separate processes. |
 
 ## Current state
 

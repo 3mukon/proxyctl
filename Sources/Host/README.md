@@ -12,18 +12,18 @@ tags: []
 
 ## Responsibilities
 
-Run the bundled engine and call its control API. Select the first healthy member independently in each group during background health checks. Manage loopback service registration, timed TUN and PF trials, and offline rollback through independent launchd jobs.
+Run the bundled engine and select the first healthy member of each group independently. Manage the system TUN, independent PF protection, timed trials, and offline recovery. Loopback preview and node probes are diagnostic processes. [System operation and recovery](../../docs/operations.md#system-operation-and-recovery)
 
-## Non-responsibilities
+## Not responsible for
 
-Callers decide node priority and render the interface.
+Profiles and its callers choose routing policy and node priority. The CLI renders the interface.
 
-## Public interface
+## Interface
 
-`Engine` queries, tests, and selects nodes. `ProtectedService` manages the TUN and watchdog jobs. It verifies a routing update after restarting the engine under PF. `RoutingRollback` keeps the previous configuration available until verification commits, allowing the watchdog to restore it after an interruption. `TunnelCheck` checks routes, reachability, and whether a loopback upstream is supplied by another packet tunnel. `PacketFilter` owns its anchor and enable reference. `Host.swift` provides file utilities. `Command.swift` runs child processes and keeps interactive administrator commands attached to the foreground terminal.
+`Engine` queries, tests, and selects nodes. `ProtectedService` manages the TUN and watchdog jobs. It verifies a routing update after restarting the engine under PF. `RoutingRollback` keeps the previous configuration available until verification commits, allowing the watchdog to restore it after an interruption. `TunnelCheck` checks routes, reachability, and whether a loopback upstream belongs to another packet tunnel. `PacketFilter` owns its anchor and enable reference.
 
-Authenticated management commands use the current CLI with the installed system profile. They wait for the profile lock for up to 15 seconds before executing. The watchdog uses the root-owned driver and leaves a busy lock for its next scheduled check.
+`Host.swift` provides file utilities. `Command.swift` runs child processes and keeps interactive administrator commands attached to the foreground terminal. Authenticated management commands use the current CLI with the installed system profile and wait for its lock for up to 15 seconds. The watchdog uses the root-owned driver and retries a busy lock on its next scheduled check.
 
-## Allowed dependencies
+## Dependencies
 
-macOS system tools, the bundled sing-box engine, and the read-only configuration interface of `Profiles.ManagedProfile`.
+Host uses macOS system tools, bundled sing-box, and the read-only interface of `Profiles.ManagedProfile`.
